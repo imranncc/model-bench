@@ -21,3 +21,20 @@ def errors(y, prediction):
 
 def baseline(x, y):
     return errors(y[180:], np.full(len(x)-180, y[:180].mean()))
+
+
+def design(x):
+    x = np.asarray(x, float)
+    if x.ndim != 1 or len(x) < 2 or not np.isfinite(x).all() or x.std() == 0:
+        raise ValueError("need varying finite inputs")
+    return np.column_stack([np.ones(len(x)), (x-x.mean())/x.std()])
+
+
+def physical(x, b):
+    slope = b[1]/np.std(x)
+    return np.array([b[0] - slope*np.mean(x), slope])
+
+
+def least_squares(x, y):
+    errors(y, x)
+    return physical(x, np.linalg.lstsq(design(x), y, rcond=None)[0])
