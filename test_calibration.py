@@ -1,0 +1,16 @@
+import unittest
+import numpy as np
+import calibration as c
+
+
+class Calibration(unittest.TestCase):
+    def test_outlier(self):
+        self.assertEqual(c.errors([0]*4, [0, 0, 0, 4]), dict(rmse=2, mae=1))
+
+    def test_no_broadcast(self):
+        for p in ([[1]], [np.nan], [], [1, 2]):
+            with self.assertRaises(ValueError):
+                c.errors([1], p)
+
+    def test_mean(self):
+        self.assertEqual(c.baseline(np.arange(240), np.repeat([1, 5], [180, 60]))["mae"], 4)
