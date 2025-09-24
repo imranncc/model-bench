@@ -38,3 +38,20 @@ def physical(x, b):
 def least_squares(x, y):
     errors(y, x)
     return physical(x, np.linalg.lstsq(design(x), y, rcond=None)[0])
+
+
+def descent(x, y, rate=0.25, steps=120):
+    errors(y, x)
+    if not 0 < rate < 2 or not isinstance(steps, int) or steps < 1:
+        raise ValueError("unstable rate or invalid iteration count")
+    z = design(x)
+    beta = np.zeros(2)
+    for _ in range(steps):
+        beta -= rate * z.T @ (z @ beta - y) / len(x)
+    return physical(x, beta)
+
+
+def grid(x, y):
+    exact = least_squares(x, y)
+    return {f"{rate}/{steps}": float(abs(descent(x, y, rate, steps)-exact).max())
+            for rate in (0.01, 0.25, 1.5) for steps in (1, 120)}
