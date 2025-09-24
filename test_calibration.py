@@ -22,3 +22,15 @@ class Calibration(unittest.TestCase):
     def test_constant(self):
         with self.assertRaises(ValueError):
             c.least_squares([1, 1], [1, 2])
+
+
+    def test_convergence(self):
+        gaps = c.grid(*c.readings())
+        self.assertGreater(gaps["0.25/1"], 1)
+        self.assertLess(gaps["0.25/120"], 1e-10)
+        self.assertGreater(gaps["0.01/120"], 0.1)
+
+    def test_unstable(self):
+        for rate in (0, 2, -1):
+            with self.assertRaises(ValueError):
+                c.descent([1, 2], [1, 2], rate)
