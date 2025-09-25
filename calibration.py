@@ -77,3 +77,13 @@ def compare(x, y):
     for k in (0, 10):
         forecasts[f"quadratic_{k}"] = curve(train, y[:180], test, k)
     return {key: errors(y[180:], pred) for key, pred in forecasts.items()}
+
+
+def select(x, y):
+    # Validation uses the last 40 development rows. Keep the final 60 hidden.
+    losses = {k: errors(y[140:180], curve(x[:140], y[:140], x[140:180], k))["rmse"]
+              for k in (0, 1, 10, 100)}
+    chosen = min(losses, key=losses.get)
+    prediction = curve(x[:180], y[:180], x[180:], chosen)
+    return dict(penalty=chosen, validation={str(k): v for k, v in losses.items()},
+                holdout=errors(y[180:], prediction))

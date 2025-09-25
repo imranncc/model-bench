@@ -42,3 +42,19 @@ class Calibration(unittest.TestCase):
     def test_curvature(self):
         r = c.compare(*c.readings())
         self.assertLess(r["quadratic_0"]["rmse"], r["linear"]["rmse"]/2)
+
+
+    def test_penalty(self):
+        x, y = c.readings()
+        a = c.select(x, y)
+        self.assertEqual(a["penalty"], int(min(a["validation"], key=a["validation"].get)))
+        y[180:] += 100
+        b = c.select(x, y)
+        self.assertEqual(a["validation"], b["validation"])
+        self.assertNotEqual(a["holdout"], b["holdout"])
+
+    def test_refit(self):
+        x, y = c.readings()
+        result = c.select(x, y)
+        p = c.curve(x[:180], y[:180], x[180:], result["penalty"])
+        self.assertEqual(result["holdout"], c.errors(y[180:], p))
