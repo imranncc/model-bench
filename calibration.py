@@ -55,3 +55,25 @@ def grid(x, y):
     exact = least_squares(x, y)
     return {f"{rate}/{steps}": float(abs(descent(x, y, rate, steps)-exact).max())
             for rate in (0.01, 0.25, 1.5) for steps in (1, 120)}
+
+
+def curve(x, y, query, penalty=0):
+    from sklearn.linear_model import Ridge
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+    errors(y, x)
+    design(x)
+    model = make_pipeline(PolynomialFeatures(2, include_bias=False),
+                          StandardScaler(), Ridge(alpha=penalty))
+    model.fit(np.asarray(x)[:, None], y)
+    return model.predict(np.asarray(query)[:, None])
+
+
+def compare(x, y):
+    train, test = x[:180], x[180:]
+    intercept, slope = descent(train, y[:180])
+    forecasts = {"linear": intercept + slope*test}
+    for k in (0, 10):
+        forecasts[f"quadratic_{k}"] = curve(train, y[:180], test, k)
+    return {key: errors(y[180:], pred) for key, pred in forecasts.items()}
