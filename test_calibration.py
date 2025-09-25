@@ -34,3 +34,11 @@ class Calibration(unittest.TestCase):
         for rate in (0, 2, -1):
             with self.assertRaises(ValueError):
                 c.descent([1, 2], [1, 2], rate)
+
+
+    def test_parabola(self):
+        np.testing.assert_allclose(c.curve([-1, 0, 1], [1, 0, 1], [2]), [4])
+
+    def test_curvature(self):
+        r = c.compare(*c.readings())
+        self.assertLess(r["quadratic_0"]["rmse"], r["linear"]["rmse"]/2)
