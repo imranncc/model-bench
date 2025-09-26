@@ -87,3 +87,22 @@ def select(x, y):
     prediction = curve(x[:180], y[:180], x[180:], chosen)
     return dict(penalty=chosen, validation={str(k): v for k, v in losses.items()},
                 holdout=errors(y[180:], prediction))
+
+
+def repetitions():
+    gains = []
+    for seed in range(50, 70):
+        results = compare(*readings(seed))
+        gains.append(results["quadratic_0"]["rmse"] - results["quadratic_10"]["rmse"])
+    return dict(gains=gains, wins=sum(g > 0 for g in gains),
+                median=float(np.median(gains)))
+
+
+def run():
+    x, y = readings()
+    return dict(mean=baseline(x, y), gap=grid(x[:180], y[:180]),
+                models=compare(x, y), selection=select(x, y), repeated=repetitions())
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(), indent=2))
