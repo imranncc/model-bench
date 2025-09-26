@@ -58,3 +58,15 @@ class Calibration(unittest.TestCase):
         result = c.select(x, y)
         p = c.curve(x[:180], y[:180], x[180:], result["penalty"])
         self.assertEqual(result["holdout"], c.errors(y[180:], p))
+
+
+    def test_paired_difference(self):
+        a = c.repetitions()
+        self.assertEqual(len(a["gains"]), 20)
+        self.assertEqual(a["wins"], sum(v > 0 for v in a["gains"]))
+        self.assertAlmostEqual(a["median"], np.median(a["gains"]))
+
+    def test_direction(self):
+        r = c.compare(*c.readings(50))
+        gap = r["quadratic_0"]["rmse"] - r["quadratic_10"]["rmse"]
+        self.assertAlmostEqual(c.repetitions()["gains"][0], gap)
