@@ -13,3 +13,15 @@ class Boundary(unittest.TestCase):
         for p in ([], [0], [0, 2], [[0], [1]]):
             with self.assertRaises(ValueError):
                 b.counts([0, 1], p)
+
+
+    def test_rates(self):
+        r = b.score([1, 1, 0, 0, 0], [1, 0, 0, 1, 1])
+        self.assertEqual(r["sensitivity"], 0.5)
+        self.assertAlmostEqual(r["specificity"], 1/3)
+        self.assertEqual(b.score([0, 1], [1, 0])["tss"], -1)
+
+    def test_trivial(self):
+        self.assertEqual(b.score([0]*9+[1], [0]*10)["tss"], 0)
+        with self.assertRaises(ValueError):
+            b.score([0], [0])
