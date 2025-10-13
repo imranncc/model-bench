@@ -12,3 +12,15 @@ def counts(y, predicted):
                 fn=int(((y == 1) & (p == 0)).sum()),
                 fp=int(((y == 0) & (p == 1)).sum()),
                 tn=int(((y == 0) & (p == 0)).sum()))
+
+
+def score(y, predicted):
+    c = counts(y, predicted)
+    positive = c["tp"] + c["fn"]
+    negative = c["tn"] + c["fp"]
+    if not positive or not negative:
+        raise ValueError("both truth classes required")
+    hit = c["tp"]/positive
+    reject = c["tn"]/negative
+    return dict(accuracy=(c["tp"]+c["tn"])/len(y), sensitivity=hit,
+                specificity=reject, tss=hit + reject - 1)
