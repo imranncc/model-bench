@@ -24,3 +24,24 @@ def score(y, predicted):
     reject = c["tn"]/negative
     return dict(accuracy=(c["tp"]+c["tn"])/len(y), sensitivity=hit,
                 specificity=reject, tss=hit + reject - 1)
+
+
+def readings(seed=42):
+    rng = np.random.default_rng(seed)
+    x = rng.normal(size=(600, 2))
+    y = (x[:, 0] + 0.7*x[:, 1] + rng.normal(size=len(x)) > 1).astype(int)
+    return x, y
+
+
+def split(x, y):
+    from sklearn.preprocessing import StandardScaler
+    if x.shape != (600, 2) or y.shape != (600,) or not np.isfinite(x).all():
+        raise ValueError("expected 600 complete readings and targets")
+    scale = StandardScaler().fit(x[:360])
+    return np.split(scale.transform(x), [360, 480]), np.split(y, [360, 480])
+
+
+def references(train, labels, test):
+    from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+    fisher = LinearDiscriminantAnalysis().fit(train, labels)
+    return dict(always_zero=np.zeros(len(test)), fisher=fisher.predict(test))
