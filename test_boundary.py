@@ -25,3 +25,16 @@ class Boundary(unittest.TestCase):
         self.assertEqual(b.score([0]*9+[1], [0]*10)["tss"], 0)
         with self.assertRaises(ValueError):
             b.score([0], [0])
+
+
+    def test_outlier_isolation(self):
+        x, y = b.readings()
+        x[480:] += 1e6
+        (a, v, t), _ = b.split(x, y)
+        np.testing.assert_allclose(a.mean(0), 0, atol=1e-12)
+        self.assertEqual((len(a), len(v), len(t)), (360, 120, 120))
+
+    def test_fisher(self):
+        (x, _, t), (y, _, truth) = b.split(*b.readings())
+        p = b.references(x, y, t)
+        self.assertGreater(b.score(truth, p["fisher"])["tss"], 0.4)
