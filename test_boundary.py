@@ -38,3 +38,13 @@ class Boundary(unittest.TestCase):
         (x, _, t), (y, _, truth) = b.split(*b.readings())
         p = b.references(x, y, t)
         self.assertGreater(b.score(truth, p["fisher"])["tss"], 0.4)
+
+
+    def test_snapshots(self):
+        x, y = b.readings()
+        path = list(b.epochs(x[:360], y[:360]))
+        self.assertEqual(len(path), 40)
+        self.assertFalse(np.shares_memory(path[0], path[-1]))
+
+    def test_margin(self):
+        np.testing.assert_equal(b.predict(np.array([[-1], [0], [1]]), np.array([1, 0])), [0, 1, 1])

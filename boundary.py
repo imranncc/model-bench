@@ -45,3 +45,19 @@ def references(train, labels, test):
     from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
     fisher = LinearDiscriminantAnalysis().fit(train, labels)
     return dict(always_zero=np.zeros(len(test)), fisher=fisher.predict(test))
+
+
+def predict(x, w):
+    return (x @ w[:-1] + w[-1] >= 0).astype(int)
+
+
+def epochs(x, y):
+    w = np.zeros(x.shape[1]+1)
+    rng = np.random.default_rng(43)
+    for _ in range(40):
+        for i in rng.permutation(len(x)):
+            sign = 2*int(y[i])-1
+            if sign * (x[i] @ w[:-1] + w[-1]) <= 0:
+                w[:-1] += sign*x[i]
+                w[-1] += sign
+        yield w.copy()
