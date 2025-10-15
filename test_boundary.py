@@ -48,3 +48,17 @@ class Boundary(unittest.TestCase):
 
     def test_margin(self):
         np.testing.assert_equal(b.predict(np.array([[-1], [0], [1]]), np.array([1, 0])), [0, 1, 1])
+
+
+    def test_label_isolation(self):
+        x, y = b.readings()
+        first = b.evaluate(x, y)
+        y[480:] = 1-y[480:]
+        second = b.evaluate(x, y)
+        self.assertEqual(first["epoch"], 24)
+        self.assertEqual(first["coefficients"], second["coefficients"])
+        self.assertNotEqual(first["scores"], second["scores"])
+
+    def test_earliest_tie(self):
+        with patch.object(b, "epochs", return_value=[np.array([1, 0]), np.array([2, 0])]):
+            self.assertEqual(b.pocket(None, None, np.array([[-1], [1]]), [0, 1])[0], 1)

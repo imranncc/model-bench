@@ -61,3 +61,20 @@ def epochs(x, y):
                 w[:-1] += sign*x[i]
                 w[-1] += sign
         yield w.copy()
+
+
+def pocket(train, labels, valid, truth):
+    history = list(epochs(train, labels))
+    skills = [score(truth, predict(valid, w))["tss"] for w in history]
+    best = int(np.argmax(skills))
+    return best+1, history[best], history[-1]
+
+
+def evaluate(x, y):
+    (train, valid, test), (labels, validation, truth) = split(x, y)
+    epoch, saved, last = pocket(train, labels, valid, validation)
+    predictions = references(train, labels, test)
+    predictions.update(last=predict(test, last), pocket=predict(test, saved))
+    return dict(epoch=epoch, coefficients=saved.tolist(),
+                scores={k: score(truth, v) for k, v in predictions.items()},
+                counts={k: counts(truth, v) for k, v in predictions.items()})
