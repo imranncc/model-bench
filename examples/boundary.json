@@ -1,0 +1,80 @@
+{
+  "epoch": 24,
+  "coefficients": [
+    1.6375055111175554,
+    1.6820442864430003,
+    -1.0
+  ],
+  "scores": {
+    "always_zero": {
+      "accuracy": 0.7916666666666666,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "tss": 0.0
+    },
+    "fisher": {
+      "accuracy": 0.8333333333333334,
+      "sensitivity": 0.56,
+      "specificity": 0.9052631578947369,
+      "tss": 0.46526315789473704
+    },
+    "last": {
+      "accuracy": 0.7833333333333333,
+      "sensitivity": 0.04,
+      "specificity": 0.9789473684210527,
+      "tss": 0.0189473684210526
+    },
+    "pocket": {
+      "accuracy": 0.6666666666666666,
+      "sensitivity": 0.64,
+      "specificity": 0.6736842105263158,
+      "tss": 0.3136842105263158
+    }
+  },
+  "counts": {
+    "always_zero": {
+      "tp": 0,
+      "fn": 25,
+      "fp": 0,
+      "tn": 95
+    },
+    "fisher": {
+      "tp": 14,
+      "fn": 11,
+      "fp": 9,
+      "tn": 86
+    },
+    "last": {
+      "tp": 1,
+      "fn": 24,
+      "fp": 2,
+      "tn": 93
+    },
+    "pocket": {
+      "tp": 16,
+      "fn": 9,
+      "fp": 31,
+      "tn": 64
+    }
+  },
+  "cost": {
+    "1": {
+      "always_zero": 25,
+      "fisher": 20,
+      "last": 26,
+      "pocket": 40
+    },
+    "5": {
+      "always_zero": 125,
+      "fisher": 64,
+      "last": 122,
+      "pocket": 76
+    },
+    "20": {
+      "always_zero": 500,
+      "fisher": 229,
+      "last": 482,
+      "pocket": 211
+    }
+  }
+}

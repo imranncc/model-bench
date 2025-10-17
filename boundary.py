@@ -78,3 +78,19 @@ def evaluate(x, y):
     return dict(epoch=epoch, coefficients=saved.tolist(),
                 scores={k: score(truth, v) for k, v in predictions.items()},
                 counts={k: counts(truth, v) for k, v in predictions.items()})
+
+
+def costs(results, miss):
+    if not np.isfinite(miss) or miss < 0:
+        raise ValueError("invalid miss cost")
+    return {k: c["fp"] + miss*c["fn"] for k, c in results.items()}
+
+
+def run():
+    result = evaluate(*readings())
+    result["cost"] = {str(m): costs(result["counts"], m) for m in (1, 5, 20)}
+    return result
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(), indent=2))

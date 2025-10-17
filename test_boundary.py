@@ -62,3 +62,14 @@ class Boundary(unittest.TestCase):
     def test_earliest_tie(self):
         with patch.object(b, "epochs", return_value=[np.array([1, 0]), np.array([2, 0])]):
             self.assertEqual(b.pocket(None, None, np.array([[-1], [1]]), [0, 1])[0], 1)
+
+
+    def test_cost_units(self):
+        self.assertEqual(b.costs({"a": dict(fp=2, fn=3)}, 5), {"a": 17})
+        with self.assertRaises(ValueError):
+            b.costs({}, -1)
+
+    def test_tradeoff(self):
+        r = b.run()["cost"]
+        self.assertLess(r["1"]["fisher"], r["1"]["pocket"])
+        self.assertGreater(r["20"]["fisher"], r["20"]["pocket"])
