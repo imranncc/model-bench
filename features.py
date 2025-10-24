@@ -12,3 +12,28 @@ def sample(seed, coupling):
     stable = latent + rng.normal(size=400)
     proxy = coupling*latent + rng.normal(scale=0.35, size=400)
     return np.column_stack([stable, proxy]), (latent > 0).astype(int)
+
+
+def folds(y, n=5):
+    from sklearn.model_selection import StratifiedKFold
+    if set(y) != {0, 1} or min(np.bincount(y)) < n:
+        raise ValueError("each fold needs both classes")
+    split = StratifiedKFold(n, shuffle=True, random_state=46)
+    return list(split.split(np.zeros(len(y)), y))
+
+
+def model():
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVC
+    return make_pipeline(StandardScaler(), SVC(kernel="linear", C=1))
+
+
+def validate(x, y, partitions):
+    results = []
+    for train, valid in partitions:
+        if np.intersect1d(train, valid).size:
+            raise ValueError("training and validation overlap")
+        fitted = model().fit(x[train], y[train])
+        results.append(score(y[valid], fitted.predict(x[valid]))["tss"])
+    return dict(folds=results, mean=float(np.mean(results)), sd=float(np.std(results)))
