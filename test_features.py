@@ -14,3 +14,20 @@ class Features(unittest.TestCase):
     def test_sign(self):
         x, y = f.sample(45, -1)
         self.assertLess(x[y == 1, 1].mean(), 0)
+
+
+    def test_partition(self):
+        x, y = f.sample(44, 1)
+        parts = f.folds(y)
+        np.testing.assert_equal(np.sort(np.concatenate([v for _, v in parts])), np.arange(400))
+        with self.assertRaises(ValueError):
+            f.validate(x, y, [(parts[0][0], parts[0][0])])
+        with self.assertRaises(ValueError):
+            f.folds([0]*10+[1])
+
+    def test_scale(self):
+        x, y = f.sample(44, 1)
+        train, valid = f.folds(y)[0]
+        m = f.model().fit(x[train], y[train])
+        m.predict(x[valid]+1e5)
+        np.testing.assert_allclose(m[0].mean_, x[train].mean(0))
