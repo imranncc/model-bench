@@ -37,3 +37,17 @@ def validate(x, y, partitions):
         fitted = model().fit(x[train], y[train])
         results.append(score(y[valid], fitted.predict(x[valid]))["tss"])
     return dict(folds=results, mean=float(np.mean(results)), sd=float(np.std(results)))
+
+
+CHANNELS = {"stable": [0], "proxy": [1], "both": [0, 1]}
+
+
+def leaders(results):
+    best = max(row["mean"] for row in results.values())
+    return sorted(k for k, row in results.items() if row["mean"] == best)
+
+
+def compare(n=5):
+    x, y = sample(44, 1)
+    partitions = folds(y, n)
+    return {name: validate(x[:, cols], y, partitions) for name, cols in CHANNELS.items()}

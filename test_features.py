@@ -31,3 +31,13 @@ class Features(unittest.TestCase):
         m = f.model().fit(x[train], y[train])
         m.predict(x[valid]+1e5)
         np.testing.assert_allclose(m[0].mean_, x[train].mean(0))
+
+
+    def test_ties(self):
+        rows = {k: {"mean": v} for k, v in zip("zba", [0.4, 0.41, 0.41])}
+        self.assertEqual(f.leaders(rows), ["a", "b"])
+
+    def test_rank(self):
+        result = f.compare()
+        self.assertEqual(f.leaders(result), ["both"])
+        self.assertAlmostEqual(result["stable"]["mean"], 0.526736861)
