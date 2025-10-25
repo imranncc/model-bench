@@ -59,3 +59,15 @@ def sensitivity():
         rows = compare(n)
         reports[str(n)] = dict(models=rows, leaders=leaders(rows))
     return reports
+
+
+def stress(seed):
+    x, y = sample(44, 1)
+    fitted = {k: model().fit(x[:, cols], y) for k, cols in CHANNELS.items()}
+    result = {}
+    for coupling in (1, 0, -1):
+        shifted, truth = sample(seed, coupling)
+        result[str(coupling)] = {
+            k: score(truth, fitted[k].predict(shifted[:, cols]))["tss"]
+            for k, cols in CHANNELS.items()}
+    return result
