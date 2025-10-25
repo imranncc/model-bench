@@ -51,3 +51,11 @@ def compare(n=5):
     x, y = sample(44, 1)
     partitions = folds(y, n)
     return {name: validate(x[:, cols], y, partitions) for name, cols in CHANNELS.items()}
+
+
+def sensitivity():
+    reports = {}
+    for n in (5, 10):
+        rows = compare(n)
+        reports[str(n)] = dict(models=rows, leaders=leaders(rows))
+    return reports

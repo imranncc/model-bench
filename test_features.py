@@ -41,3 +41,15 @@ class Features(unittest.TestCase):
         result = f.compare()
         self.assertEqual(f.leaders(result), ["both"])
         self.assertAlmostEqual(result["stable"]["mean"], 0.526736861)
+
+
+    def test_fold_identity(self):
+        r = f.sensitivity()
+        for n in ("5", "10"):
+            row = r[n]["models"]["both"]
+            self.assertEqual(len(row["folds"]), int(n))
+            self.assertAlmostEqual(row["sd"], np.std(row["folds"]))
+
+    def test_distinct_summaries(self):
+        r = f.sensitivity()
+        self.assertNotEqual(r["5"]["models"]["stable"]["sd"], r["10"]["models"]["stable"]["sd"])
