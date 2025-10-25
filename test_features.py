@@ -53,3 +53,14 @@ class Features(unittest.TestCase):
     def test_distinct_summaries(self):
         r = f.sensitivity()
         self.assertNotEqual(r["5"]["models"]["stable"]["sd"], r["10"]["models"]["stable"]["sd"])
+
+
+    def test_reverse(self):
+        r = f.stress(45)
+        self.assertLess(r["-1"]["proxy"], -0.5)
+        self.assertGreater(r["1"]["proxy"], 0.5)
+
+    def test_reference(self):
+        r = f.stress(45)
+        self.assertEqual(len(set(v["stable"] for v in r.values())), 1)
+        self.assertGreater(r["-1"]["stable"], 0.3)
