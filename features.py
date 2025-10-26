@@ -71,3 +71,25 @@ def stress(seed):
             k: score(truth, fitted[k].predict(shifted[:, cols]))["tss"]
             for k, cols in CHANNELS.items()}
     return result
+
+
+def summarize(values):
+    return dict(median=float(np.median(values)), wins=sum(v > 0 for v in values),
+                ties=values.count(0), losses=sum(v < 0 for v in values))
+
+
+def paired():
+    by_seed = {str(i): stress(i) for i in range(50, 70)}
+    report = {}
+    for key in ("1", "0", "-1"):
+        differences = {k: v[key]["both"] - v[key]["stable"] for k, v in by_seed.items()}
+        report[key] = dict(delta=differences, **summarize(list(differences.values())))
+    return report
+
+
+def run():
+    return dict(validation=sensitivity(), stress=stress(45), paired=paired())
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(), indent=2))

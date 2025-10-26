@@ -64,3 +64,13 @@ class Features(unittest.TestCase):
         r = f.stress(45)
         self.assertEqual(len(set(v["stable"] for v in r.values())), 1)
         self.assertGreater(r["-1"]["stable"], 0.3)
+
+
+    def test_tie_accounting(self):
+        self.assertEqual(f.summarize([0, -2, 1]), dict(wins=1, losses=1, ties=1, median=0))
+
+    def test_paired(self):
+        result = f.paired()
+        self.assertEqual(result["-1"]["losses"], 20)
+        self.assertEqual(result["1"]["wins"], 20)
+        self.assertEqual(set(result["0"]["delta"]), {str(i) for i in range(50, 70)})
