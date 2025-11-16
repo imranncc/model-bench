@@ -13,3 +13,12 @@ class Stripes(unittest.TestCase):
         (x, y), (v, _), (u, _) = s.split()
         self.assertFalse(np.array_equal(x, v))
         self.assertTrue((u[y == 0].mean(2).argmax(1) >= 4).all())
+
+
+    def test_memorization(self):
+        r = s.dense(s.pixels, 0.001)
+        self.assertGreater(r["train"], 0.9)
+        self.assertLess(r["unseen"], 0.4)
+
+    def test_pixel_order(self):
+        np.testing.assert_equal(s.pixels(np.arange(64).reshape(1, 8, 8))[0], np.arange(64))
