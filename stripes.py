@@ -36,3 +36,30 @@ def dense(transform, alpha):
 def edges(tiles):
     return np.column_stack([np.abs(np.diff(tiles, axis=d)).mean(axis=(1, 2))
                             for d in (1, 2)])
+
+
+def patches(x):
+    windows = np.lib.stride_tricks.sliding_window_view(x, (3, 3), axis=(1, 2))
+    return windows.reshape(len(x), 36, 9)
+
+
+def initial():
+    rng = np.random.default_rng(75)
+    return rng.normal(0, 0.3, 41)
+
+
+def objective(theta, windows, y, mask=1, penalty=0):
+    # Four shared filters, rectification, spatial mean and one logit per tile.
+    kernels = theta[:36].reshape(9, 4)
+    head = theta[36:40]
+    raw = windows @ kernels
+    pooled = np.maximum(raw, 0).mean(axis=1) * mask
+    logits = pooled @ head + theta[-1]
+    loss = np.mean(np.logaddexp(0, logits) - y*logits) + penalty*(theta[:-1] @ theta[:-1])/2
+    residual = (np.exp(-np.logaddexp(0, -logits)) - y)/len(y)
+    hidden = residual[:, None]*head*mask
+    delta = (raw > 0)*hidden[:, None, :]/windows.shape[1]
+    dw = windows.reshape(-1, 9).T @ delta.reshape(-1, 4)
+    gradient = np.r_[dw.ravel(), pooled.T @ residual, residual.sum()]
+    gradient[:-1] += penalty*theta[:-1]
+    return float(loss), gradient, logits

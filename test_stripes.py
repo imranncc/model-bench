@@ -31,3 +31,19 @@ class Stripes(unittest.TestCase):
 
     def test_pooling(self):
         self.assertGreater(s.dense(s.edges, 0.001)["unseen"], 0.85)
+
+
+    def test_derivatives(self):
+        x, y = s.images(3, [3])
+        w, t = s.patches(x[:7]), s.initial()
+        loss, gradient, _ = s.objective(t, w, y[:7], penalty=0.1)
+        for i in range(len(t)):
+            change = np.zeros_like(t)
+            change[i] = 1e-6
+            def at(sign):
+                return s.objective(t+sign*change, w, y[:7], penalty=0.1)[0]
+            self.assertAlmostEqual(gradient[i], (at(1)-at(-1))/2e-6, places=6)
+
+    def test_zero_logit(self):
+        x, y = s.images(11, [2])
+        self.assertAlmostEqual(s.objective(np.zeros(41), s.patches(x), y)[0], np.log(2))
