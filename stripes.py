@@ -31,3 +31,8 @@ def dense(transform, alpha):
     net.fit(transform(x), y)
     return dict(train=score(y, net.predict(transform(x)))["tss"],
                 unseen=score(truth, net.predict(transform(u)))["tss"])
+
+
+def edges(tiles):
+    return np.column_stack([np.abs(np.diff(tiles, axis=d)).mean(axis=(1, 2))
+                            for d in (1, 2)])
