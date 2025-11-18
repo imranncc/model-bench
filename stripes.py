@@ -63,3 +63,13 @@ def objective(theta, windows, y, mask=1, penalty=0):
     gradient = np.r_[dw.ravel(), pooled.T @ residual, residual.sum()]
     gradient[:-1] += penalty*theta[:-1]
     return float(loss), gradient, logits
+
+
+def update(theta, windows, y, rng, dropout, penalty):
+    if not 0 <= dropout < 1 or penalty < 0:
+        raise ValueError("invalid regularization")
+    for ids in np.split(rng.permutation(len(y)), 6):
+        keep = (rng.random((len(ids), 4)) >= dropout)/(1-dropout)
+        _, gradient, _ = objective(theta, windows[ids], y[ids], keep, penalty)
+        theta -= 0.8*gradient
+    return theta
