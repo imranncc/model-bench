@@ -47,3 +47,18 @@ class Stripes(unittest.TestCase):
     def test_zero_logit(self):
         x, y = s.images(11, [2])
         self.assertAlmostEqual(s.objective(np.zeros(41), s.patches(x), y)[0], np.log(2))
+
+
+    def test_mask(self):
+        x, y = s.images(11, [2])
+        _, g, _ = s.objective(s.initial(), s.patches(x), y, mask=0)
+        self.assertTrue((g[:-1] == 0).all())
+
+    def test_regularization(self):
+        x, y = s.images(11, [2])
+        def step(d, p):
+            return s.update(s.initial(), s.patches(x), y, np.random.default_rng(1), d, p)
+        self.assertFalse(np.allclose(step(0, 0), step(0.3, 0)))
+        self.assertFalse(np.allclose(step(0, 0), step(0, 0.1)))
+        with self.assertRaises(ValueError):
+            step(1, 0)
