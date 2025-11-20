@@ -73,3 +73,19 @@ def update(theta, windows, y, rng, dropout, penalty):
         _, gradient, _ = objective(theta, windows[ids], y[ids], keep, penalty)
         theta -= 0.8*gradient
     return theta
+
+
+def train(training, validation, dropout, penalty, epochs=40, extract=patches):
+    x, y = training
+    v, truth = validation
+    w, u = extract(x), extract(v)
+    state, rng = initial(), np.random.default_rng(76)
+    losses = []
+    best = np.inf
+    for epoch in range(1, epochs+1):
+        update(state, w, y, rng, dropout, penalty)
+        loss = objective(state, u, truth)[0]
+        losses.append(loss)
+        if loss < best:
+            saved, chosen, best = state.copy(), epoch, loss
+    return saved, chosen, losses
