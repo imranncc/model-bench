@@ -62,3 +62,24 @@ class Stripes(unittest.TestCase):
         self.assertFalse(np.allclose(step(0, 0), step(0, 0.1)))
         with self.assertRaises(ValueError):
             step(1, 0)
+
+
+    def test_checkpoint(self):
+        a, b, _ = s.split()
+        theta, epoch, losses = s.train(a, b, 0.25, 0.01)
+        self.assertEqual(epoch, 1+np.argmin(losses))
+        self.assertAlmostEqual(s.objective(theta, s.patches(b[0]), b[1])[0], min(losses))
+
+    def test_worse_validation(self):
+        a, (v, y), _ = s.split()
+        first, _, _ = s.train(a, (v, 1-y), 0, 0, 1)
+        best, epoch, losses = s.train(a, (v, 1-y), 0, 0, 6)
+        self.assertEqual(epoch, 1)
+        self.assertGreater(losses[-1], losses[0])
+        np.testing.assert_equal(best, first)
+
+    def test_frozen_validation(self):
+        a, b, _ = s.split()
+        _, _, short = s.train(a, b, 0, 0, 3)
+        _, _, long = s.train(a, b, 0, 0, 5)
+        self.assertEqual(short, long[:3])
