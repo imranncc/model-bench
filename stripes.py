@@ -89,3 +89,34 @@ def train(training, validation, dropout, penalty, epochs=40, extract=patches):
         if loss < best:
             saved, chosen, best = state.copy(), epoch, loss
     return saved, chosen, losses
+
+
+def trial(dropout, penalty):
+    training, validation, (x, y) = split()
+    theta, chosen, losses = train(training, validation, dropout, penalty)
+    _, _, logits = objective(theta, patches(x), y)
+    return dict(epoch=chosen, validation_loss=losses[chosen-1],
+                final_loss=losses[-1], unseen=score(y, logits >= 0)["tss"])
+
+
+def positions(extract, seed):
+    train_set, valid_set, _ = split()
+    theta, _, _ = train(train_set, valid_set, 0, 0, extract=extract)
+    result = {}
+    for i in range(1, 7):
+        x, y = images(seed, [i])
+        logits = objective(theta, extract(x), y)[2]
+        result[str(i)] = score(y, logits >= 0)["tss"]
+    return result
+
+
+def run():
+    result = {f"{fn.__name__}_{a}": dense(fn, a) for fn in (pixels, edges) for a in (0.001, 1.0)}
+    result["shared"] = {f"drop_{d}_l2_{p}": trial(d, p)
+                        for d, p in [(0, 0), (0.25, 0), (0, 0.01), (0.25, 0.01)]}
+    result["valid_positions"] = positions(patches, 48)
+    return result
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(), indent=2))
