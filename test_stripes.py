@@ -83,3 +83,14 @@ class Stripes(unittest.TestCase):
         _, _, short = s.train(a, b, 0, 0, 3)
         _, _, long = s.train(a, b, 0, 0, 5)
         self.assertEqual(short, long[:3])
+
+
+    def test_shared(self):
+        r = s.trial(0, 0)
+        self.assertAlmostEqual(r["unseen"], 0.625)
+        self.assertEqual(s.positions(s.patches, 48)["6"], 0.0)
+        self.assertLess(r["validation_loss"], np.log(2))
+
+    def test_replay(self):
+        a = s.trial(0.25, 0.01)
+        self.assertEqual(a, s.trial(0.25, 0.01))
