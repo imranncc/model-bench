@@ -94,3 +94,16 @@ class Stripes(unittest.TestCase):
     def test_replay(self):
         a = s.trial(0.25, 0.01)
         self.assertEqual(a, s.trial(0.25, 0.01))
+
+
+    def test_translation(self):
+        x, y = s.images(88, [2])
+        w = s.initial()
+        a = s.objective(w, s.circular(x), y)[2]
+        b = s.objective(w, s.circular(np.roll(x, 3, axis=1)), y)[2]
+        np.testing.assert_allclose(a, b, atol=1e-12)
+
+    def test_border_recovery(self):
+        for result in s.boundary_study().values():
+            self.assertLess(result["valid"]["6"], 0.5)
+            self.assertGreater(min(result["circular"].values()), 0.8)

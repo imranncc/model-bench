@@ -110,10 +110,22 @@ def positions(extract, seed):
     return result
 
 
+def circular(x):
+    extended = np.pad(x, ((0, 0), (1, 1), (1, 1)), mode="wrap")
+    windows = np.lib.stride_tricks.sliding_window_view(extended, (3, 3), axis=(1, 2))
+    return windows.reshape(len(x), 64, 9)
+
+
+def boundary_study():
+    return {str(seed): {"valid": positions(patches, seed), "circular": positions(circular, seed)}
+            for seed in (81, 82, 83)}
+
+
 def run():
     result = {f"{fn.__name__}_{a}": dense(fn, a) for fn in (pixels, edges) for a in (0.001, 1.0)}
     result["shared"] = {f"drop_{d}_l2_{p}": trial(d, p)
                         for d, p in [(0, 0), (0.25, 0), (0, 0.01), (0.25, 0.01)]}
+    result["borders"] = boundary_study()
     result["valid_positions"] = positions(patches, 48)
     return result
 
