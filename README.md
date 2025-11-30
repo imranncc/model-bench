@@ -36,3 +36,14 @@ Both networks learn on positions 1–3. Inspect `borders` in the [full output](e
 | [python -B features.py](examples/features.json) | Which sensor combination travels best? | Both channels lead on five folds at 0.854. With the proxy reversed, both score −0.759 and the stable channel scores 0.486. |
 
 Read the [experiment contracts](docs/design.md), [decision notes](docs/decisions.md) and [replay guide](runbooks/reproduce.md). The generators deliberately create failure cases. Scores describe these fixtures only. The examples include exploratory comparisons on visible test data. Reserve fresh data for further model selection.
+
+## Experiment records
+
+Each record pairs a design choice with its measured result, a deliberately broken alternative and the test that detects it.
+
+- [Calibration and the ridge comparison](docs/evidence/calibration.md)
+- [Class counts, checkpoint selection and error costs](docs/evidence/boundary.md)
+- [Paired sensor comparisons and proxy reversal](docs/evidence/features.md)
+- [Spatial gradients, checkpoint recovery and the failed border target](docs/evidence/stripes.md)
+
+Run `python -B -m unittest -v test_examples` to compare all four programs with the saved JSON. Keys, types, integer counts and array order must match. Floating-point comparisons allow relative error of 1e−7 or absolute error of 1e−10. Investigate differences before updating any example.
